@@ -18,8 +18,16 @@ foreach(dep IN ITEMS ${THIS_PACKAGE_INCLUDE_DEPENDS})
 endforeach()
 
 # SOEM library
-set(OS "linux")
-set(OS_LIBS pthread rt)
+if(APPLE)
+  # SOEM 1.4.0 ships a macOS layer (osal/macosx, oshw/macosx) that reaches the NIC through
+  # libpcap, which macOS provides; there is no librt, and pcap replaces the raw AF_PACKET
+  # socket the Linux layer uses.
+  set(OS "macosx")
+  set(OS_LIBS pthread pcap)
+else()
+  set(OS "linux")
+  set(OS_LIBS pthread rt)
+endif()
 file(GLOB OSAL_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/src/osal/osal.h ${CMAKE_CURRENT_SOURCE_DIR}/src/osal/${OS}/*.h)
 file(GLOB OSAL_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/osal/${OS}/*.c)
 file(GLOB OSHW_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/src/oshw/${OS}/*.h)
